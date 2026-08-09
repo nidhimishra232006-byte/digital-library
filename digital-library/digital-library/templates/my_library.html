@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}My Library — Athenaeum{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top:44px;">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>My Library</h2>
+        <p>Everything you currently have checked out, in one place.</p>
+      </div>
+      <a href="{{ url_for('books') }}" class="btn btn-primary btn-sm">+ Borrow another book</a>
+    </div>
+
+    {% if loans %}
+    <div class="panel glass">
+      {% for loan in loans %}
+      {% set cat = category_map.get(loan.book.category) %}
+      <div class="loan-row glass" style="margin-bottom: {{ '0' if loop.last else '14px' }};">
+        <div class="loan-cover" style="background: linear-gradient(135deg, {{ cat.color }}, {{ cat.color }}77);"></div>
+        <div class="loan-info">
+          <h4><a href="{{ url_for('book_details', book_id=loan.book.id) }}">{{ loan.book.title }}</a></h4>
+          <p>by {{ loan.book.author }} · Borrowed {{ loan.borrowed_on.strftime('%b %d') }}</p>
+          <div class="progress-track"><div class="progress-fill" style="width: {{ loan.progress }}%;"></div></div>
+        </div>
+        {% if loan.overdue %}
+        <span class="due-pill due-late">Overdue {{ -loan.days_left }}d</span>
+        {% elif loan.days_left <= 3 %}
+        <span class="due-pill due-soon">Due in {{ loan.days_left }}d</span>
+        {% else %}
+        <span class="due-pill due-ok">Due in {{ loan.days_left }}d</span>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state glass">
+      <div class="glyph">📚</div>
+      <h3>Your library is empty</h3>
+      <p>Borrow a book and it'll show up here with due dates and reading progress.</p>
+      <a href="{{ url_for('books') }}" class="btn btn-primary">Browse books</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

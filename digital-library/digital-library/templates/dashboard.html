@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Athenaeum{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top:44px;">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Welcome back, {{ current_user.name.split(' ')[0] }} 👋</h2>
+        <p>Here's where your reading stands today.</p>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card glass">
+        <div class="stat-icon">📖</div>
+        <div><strong>{{ stats.borrowed }}</strong><span>Books borrowed</span></div>
+      </div>
+      <div class="stat-card glass">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #f43f5e, #ec4899);">⏰</div>
+        <div><strong>{{ stats.overdue }}</strong><span>Overdue</span></div>
+      </div>
+      <div class="stat-card glass">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #22d3ee, #6366f1);">📈</div>
+        <div><strong>{{ stats.avg_progress }}%</strong><span>Avg. progress</span></div>
+      </div>
+      <div class="stat-card glass">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #22c55e, #06b6d4);">✅</div>
+        <div><strong>{{ stats.finished }}</strong><span>Finished</span></div>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <div>
+        <div class="panel glass">
+          <h3>Currently reading</h3>
+          {% if loans %}
+            {% for loan in loans %}
+            {% set cat = category_map.get(loan.book.category) %}
+            <div class="loan-row" style="background: transparent; border: 1px solid var(--border); margin-bottom: {{ '0' if loop.last else '14px' }};">
+              <div class="loan-cover" style="background: linear-gradient(135deg, {{ cat.color }}, {{ cat.color }}77);"></div>
+              <div class="loan-info">
+                <h4><a href="{{ url_for('book_details', book_id=loan.book.id) }}">{{ loan.book.title }}</a></h4>
+                <p>{{ loan.progress }}% complete · Due {{ loan.due_on.strftime('%b %d') }}</p>
+                <div class="progress-track"><div class="progress-fill" style="width: {{ loan.progress }}%;"></div></div>
+              </div>
+              {% if loan.overdue %}
+              <span class="due-pill due-late">Overdue</span>
+              {% elif loan.days_left <= 3 %}
+              <span class="due-pill due-soon">{{ loan.days_left }}d left</span>
+              {% else %}
+              <span class="due-pill due-ok">{{ loan.days_left }}d left</span>
+              {% endif %}
+            </div>
+            {% endfor %}
+          {% else %}
+            <p>You haven't borrowed anything yet. <a href="{{ url_for('books') }}" style="color:var(--c-violet); font-weight:600;">Find your next book →</a></p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div>
+        <div class="panel glass">
+          <h3>Notifications</h3>
+          <div class="notif-list">
+            {% for n in notifications %}
+            <div class="notif-item" style="border:1px solid var(--border); border-radius: var(--radius-md);">
+              <span class="glyph">{{ n.icon }}</span>
+              <div>
+                <p>{{ n.text }}</p>
+                <time>{{ n.time }}</time>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

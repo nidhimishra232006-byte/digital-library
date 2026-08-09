@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}{{ book.title }} — Athenaeum{% endblock %}
+
+{% block content %}
+{% set cat = category_map.get(book.category) %}
+<section class="section" style="padding-top:44px;">
+  <div class="container details-grid">
+
+    <div class="details-cover glass" style="--cover-grad: linear-gradient(150deg, {{ cat.color }}, {{ cat.color }}66); background: var(--cover-grad);">
+      {% if book.tag %}<span class="book-tag">{{ book.tag }}</span>{% endif %}
+      <span class="book-cover-initial">{{ book.title[0] }}</span>
+    </div>
+
+    <div>
+      <span class="book-category">{{ cat.icon }} {{ cat.name }}</span>
+      <h1 class="details-title">{{ book.title }}</h1>
+      <p class="details-author">by {{ book.author }} · {{ book.year }}</p>
+
+      <div class="details-badges">
+        <span class="badge glass"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="color:#f59e0b;"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.8L5.8 21l1.6-7L2 9.2l7.1-.6L12 2z"/></svg> {{ book.rating }} rating</span>
+        <span class="badge glass">📄 {{ book.pages }} pages</span>
+        {% if book.copies_available > 0 %}
+        <span class="badge glass" style="color:#22c55e;">✅ {{ book.copies_available }} of {{ book.total_copies }} available</span>
+        {% else %}
+        <span class="badge glass" style="color:#f43f5e;">⏳ All {{ book.total_copies }} copies checked out</span>
+        {% endif %}
+      </div>
+
+      <p>{{ book.blurb }}</p>
+
+      <div class="details-actions">
+        <form action="{{ url_for('borrow_book', book_id=book.id) }}" method="post" class="borrow-form">
+          <button type="submit" class="btn btn-primary" {{ 'disabled' if book.copies_available < 1 }}>
+            {{ 'Borrow this book' if book.copies_available > 0 else 'Join the waitlist' }}
+          </button>
+        </form>
+        <button class="btn btn-ghost" type="button" onclick="alert('Saved to your reading list.')">♡ Save for later</button>
+      </div>
+
+      <div class="spec-grid">
+        <div class="spec-item glass"><span>Category</span><strong>{{ cat.name }}</strong></div>
+        <div class="spec-item glass"><span>Published</span><strong>{{ book.year }}</strong></div>
+        <div class="spec-item glass"><span>Length</span><strong>{{ book.pages }} pg</strong></div>
+        <div class="spec-item glass"><span>Format</span><strong>eBook</strong></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if related %}
+<section class="section reveal">
+  <div class="container">
+    <div class="section-head">
+      <div><h2>More in {{ cat.name }}</h2></div>
+    </div>
+    <div class="book-grid">
+      {% for b in related %}{{ m.book_card(b, loop.index0 * 60) }}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

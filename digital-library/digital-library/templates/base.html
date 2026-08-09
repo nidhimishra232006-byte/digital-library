@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Athenaeum — Digital Library{% endblock %}</title>
+  <meta name="description" content="Athenaeum is a modern digital library — browse, borrow and track books in one place.">
+
+  <!-- Fonts: Fraunces (display/serif) + Inter (body/UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+</head>
+<body>
+
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="{{ url_for('home') }}" class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="3" width="6" height="20" rx="1.5" fill="url(#g1)"/>
+          <rect x="10" y="1" width="6" height="22" rx="1.5" fill="url(#g2)"/>
+          <rect x="18" y="4" width="6" height="19" rx="1.5" fill="url(#g3)"/>
+          <defs>
+            <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#818cf8"/><stop offset="1" stop-color="#6366f1"/></linearGradient>
+            <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a78bfa"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+            <linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#67e8f9"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+          </defs>
+        </svg>
+      </span>
+      <span class="brand-name">Athenaeum</span>
+    </a>
+
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+
+    <nav class="main-nav" id="mainNav">
+      <a href="{{ url_for('home') }}" class="{{ 'active' if request.endpoint == 'home' }}">Home</a>
+      <a href="{{ url_for('books') }}" class="{{ 'active' if request.endpoint == 'books' }}">Books</a>
+      <a href="{{ url_for('categories') }}" class="{{ 'active' if request.endpoint == 'categories' }}">Categories</a>
+      {% if current_user %}
+      <a href="{{ url_for('my_library') }}" class="{{ 'active' if request.endpoint == 'my_library' }}">My Library</a>
+      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' }}">Dashboard</a>
+      {% endif %}
+
+      <form class="nav-search" action="{{ url_for('books') }}" method="get" role="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" name="q" placeholder="Search books or authors…" value="{{ request.args.get('q','') }}" aria-label="Search books">
+      </form>
+
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        </button>
+
+        {% if current_user %}
+        <div class="profile-menu">
+          <a href="{{ url_for('profile') }}" class="avatar-btn" title="{{ current_user.name }}">
+            {{ current_user.name[0] | upper }}
+          </a>
+        </div>
+        <a href="{{ url_for('logout') }}" class="btn btn-ghost btn-sm">Log out</a>
+        {% else %}
+        <a href="{{ url_for('login') }}" class="btn btn-ghost btn-sm">Log in</a>
+        <a href="{{ url_for('signup') }}" class="btn btn-primary btn-sm">Sign up</a>
+        {% endif %}
+      </div>
+    </nav>
+  </div>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-stack" id="flashStack">
+    {% for category, message in messages %}
+    <div class="flash flash-{{ category }}">
+      <span>{{ message }}</span>
+      <button class="flash-close" aria-label="Dismiss">&times;</button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<main id="main-content">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="3" width="6" height="20" rx="1.5" fill="url(#gf1)"/>
+            <rect x="10" y="1" width="6" height="22" rx="1.5" fill="url(#gf2)"/>
+            <rect x="18" y="4" width="6" height="19" rx="1.5" fill="url(#gf3)"/>
+            <defs>
+              <linearGradient id="gf1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#818cf8"/><stop offset="1" stop-color="#6366f1"/></linearGradient>
+              <linearGradient id="gf2" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a78bfa"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+              <linearGradient id="gf3" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#67e8f9"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-name">Athenaeum</span>
+      </div>
+      <p>A calmer way to borrow, track and finish books. Built as a demo digital library UI — swap in real data whenever you're ready.</p>
+    </div>
+
+    <div class="footer-col">
+      <h4>Explore</h4>
+      <a href="{{ url_for('books') }}">All Books</a>
+      <a href="{{ url_for('categories') }}">Categories</a>
+      <a href="{{ url_for('books') }}#new-arrivals">New Arrivals</a>
+    </div>
+
+    <div class="footer-col">
+      <h4>Account</h4>
+      <a href="{{ url_for('my_library') }}">My Library</a>
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('profile') }}">Profile</a>
+    </div>
+
+    <div class="footer-col">
+      <h4>Get the digest</h4>
+      <p class="footer-note">One email a month. New arrivals, staff picks, no noise.</p>
+      <form class="footer-form" onsubmit="return false;">
+        <input type="email" placeholder="you@email.com" aria-label="Email address">
+        <button type="submit" class="btn btn-primary btn-sm">Subscribe</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <span>© {{ 2026 }} Athenaeum Library. All rights reserved.</span>
+    <span>Made for demo purposes — placeholder data throughout.</span>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

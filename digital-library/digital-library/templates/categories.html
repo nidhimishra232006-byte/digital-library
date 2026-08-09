@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Categories — Athenaeum{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top:44px;">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Categories</h2>
+        <p>Ten shelves covering everything from generation ships to garden poetry.</p>
+      </div>
+    </div>
+
+    <div class="category-grid">
+      {% for c in categories %}
+      <a href="{{ url_for('books', category=c.slug) }}" class="category-card glass reveal" style="transition-delay: {{ loop.index0 * 40 }}ms;">
+        <div class="icon" style="background: {{ c.color }}22; color: {{ c.color }};">{{ c.icon }}</div>
+        <h3>{{ c.name }}</h3>
+        <span>{{ counts[c.slug] }} book{{ 's' if counts[c.slug] != 1 else '' }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

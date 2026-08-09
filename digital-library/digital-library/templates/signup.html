@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Sign up — Athenaeum{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card glass reveal is-visible">
+    <h1>Create your account</h1>
+    <p>Join Athenaeum to start borrowing and tracking books.</p>
+
+    <form method="post">
+      <div class="field">
+        <label for="name">Full name</label>
+        <input type="text" id="name" name="name" placeholder="Jordan Blake" required autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" placeholder="you@email.com" required autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" placeholder="jordanblake" required autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="At least 8 characters" required autocomplete="new-password" minlength="4">
+        <p class="field-hint">Demo only — passwords are stored as plain text in memory, never do this in production.</p>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Create account</button>
+    </form>
+
+    <p class="auth-foot">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+  </div>
+</div>
+{% endblock %}

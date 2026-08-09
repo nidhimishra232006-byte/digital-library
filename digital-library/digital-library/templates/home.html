@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}Athenaeum — Your Digital Library{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">Digital Library</span>
+      <h1>Borrow books that <span class="grad">actually</span> get read.</h1>
+      <p class="hero-sub">Athenaeum brings your library card, your reading list and your due dates into one calm, modern place — browse thousands of titles and pick up right where you left off.</p>
+
+      <form class="hero-search glass" action="{{ url_for('books') }}" method="get">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" name="q" placeholder="Search titles, authors, genres…" aria-label="Search books">
+        <button type="submit" class="btn btn-primary">Search</button>
+      </form>
+
+      <div class="hero-stats">
+        <div><strong>{{ 12000 }}+</strong><span>Titles in catalog</span></div>
+        <div><strong>{{ 10 }}</strong><span>Curated categories</span></div>
+        <div><strong>24/7</strong><span>Digital access</span></div>
+      </div>
+    </div>
+
+    <div class="hero-shelf" aria-hidden="true">
+      <div class="shelf-card glass shelf-card--a">
+        <div class="cover-mini" style="background: linear-gradient(135deg, #6366f1, #8b5cf6);"></div>
+        <h5>Nine Winters in Kael</h5>
+        <p>Rustam Bey</p>
+      </div>
+      <div class="shelf-card glass shelf-card--b">
+        <div class="cover-mini" style="background: linear-gradient(135deg, #22d3ee, #6366f1);"></div>
+        <h5>Ion Tide</h5>
+        <p>Marcus Wren</p>
+      </div>
+      <div class="shelf-card glass shelf-card--c">
+        <div class="cover-mini" style="background: linear-gradient(135deg, #ec4899, #8b5cf6);"></div>
+        <h5>Where the Light Pools</h5>
+        <p>Tomas Reyer</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section reveal">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Browse by category</h2>
+        <p>Ten shelves, one search bar. Jump straight to what you're in the mood for.</p>
+      </div>
+      <a href="{{ url_for('categories') }}" class="section-link">View all categories →</a>
+    </div>
+    <div class="category-scroll">
+      {% for c in categories %}
+      <a href="{{ url_for('books', category=c.slug) }}" class="category-chip glass">
+        <span class="dot" style="background: {{ c.color }};"></span>
+        <span>{{ c.icon }} {{ c.name }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section reveal" id="featured">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Featured this week</h2>
+        <p>Hand-picked by our librarians — a mix of quiet debuts and long-time favorites.</p>
+      </div>
+      <a href="{{ url_for('books') }}" class="section-link">Browse all books →</a>
+    </div>
+    <div class="book-grid">
+      {% for book in featured %}{{ m.book_card(book, loop.index0 * 80) }}{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section reveal" id="new-arrivals">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>New arrivals</h2>
+        <p>Fresh off the shelf in the last few weeks.</p>
+      </div>
+      <a href="{{ url_for('books') }}" class="section-link">See more →</a>
+    </div>
+    <div class="book-grid">
+      {% for book in new_arrivals %}{{ m.book_card(book, loop.index0 * 80) }}{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section reveal">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Popular with readers</h2>
+        <p>The titles with the longest waitlists this month — worth the wait.</p>
+      </div>
+      <a href="{{ url_for('books') }}" class="section-link">Browse all books →</a>
+    </div>
+    <div class="book-grid">
+      {% for book in popular %}{{ m.book_card(book, loop.index0 * 80) }}{% endfor %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}

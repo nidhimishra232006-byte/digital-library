@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}Books — Athenaeum{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top:44px;">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>{{ 'Results for “' ~ query ~ '”' if query else 'All Books' }}</h2>
+        <p>{{ books|length }} title{{ 's' if books|length != 1 else '' }} found{{ ' in ' ~ category_map[active_category].name if active_category and category_map.get(active_category) }}.</p>
+      </div>
+      <form action="{{ url_for('books') }}" method="get" class="hero-search glass" style="max-width:320px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" name="q" placeholder="Search…" value="{{ query }}" aria-label="Search books">
+      </form>
+    </div>
+
+    <div class="results-bar">
+      <div class="filter-row">
+        <a href="{{ url_for('books', q=query) }}" class="filter-chip {{ 'active' if not active_category }}">All</a>
+        {% for c in categories %}
+        <a href="{{ url_for('books', category=c.slug, q=query) }}" class="filter-chip {{ 'active' if active_category == c.slug }}">{{ c.icon }} {{ c.name }}</a>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if books %}
+    <div class="book-grid">
+      {% for book in books %}{{ m.book_card(book, loop.index0 * 50) }}{% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state glass">
+      <div class="glyph">📭</div>
+      <h3>No books match that search</h3>
+      <p>Try a different title, author, or clear your filters.</p>
+      <a href="{{ url_for('books') }}" class="btn btn-primary">Clear filters</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
